@@ -2739,9 +2739,10 @@ class _DriverHomeState extends State<DriverHome> with WidgetsBindingObserver {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        // Nom en entier (2 lignes si besoin), puis rôle et question, puis numéro : rien ne se chevauche
                         Text(
-                          '${r.who} · ${r.name}',
-                          maxLines: 1,
+                          r.name,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyles.body.copyWith(
                             color: p.label,
@@ -2749,15 +2750,47 @@ class _DriverHomeState extends State<DriverHome> with WidgetsBindingObserver {
                           ),
                         ),
                         Text(
-                          r.called ? 'Appelé' : r.ask,
+                          '${r.who} · ${r.called ? 'appelé' : r.ask}',
                           style: TextStyles.footnote.copyWith(
                             color: r.called ? p.green : p.secondaryLabel,
                           ),
                         ),
+                        if ((r.phone ?? '').isNotEmpty)
+                          Text(
+                            formatPhone(r.phone, compact: true),
+                            style: TextStyles.footnote.copyWith(
+                              color: p.label,
+                              fontWeight: FontWeight.w600,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
                       ],
                     ),
                   ),
-                  _phone(r.phone, p, r.onCall),
+                  const SizedBox(width: 10),
+                  Semantics(
+                    button: true,
+                    label: 'Appeler ${r.name}',
+                    child: GestureDetector(
+                      onTap: r.onCall,
+                      child: Container(
+                        width: 44,
+                        height: 44,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: p.green,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          PhosphorIconsFill.phone,
+                          color: Colors.white,
+                          size: 20,
+                        ),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
