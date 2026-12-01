@@ -25,7 +25,7 @@ class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 900),
+    duration: const Duration(milliseconds: 1250),
   );
 
   @override
@@ -71,14 +71,41 @@ class _SplashScreenState extends State<SplashScreen>
         body: Center(
           child: AnimatedBuilder(
             animation: _c,
-            builder: (context, child) {
+            builder: (context, _) {
+              // Réduction des animations demandée : logo fixe, comme le splash natif
               final t = reduce ? 0.0 : _c.value;
-              return Transform.scale(
-                scale: 1 + 0.06 * math.sin(t * math.pi),
-                child: child,
+              final word = Curves.easeOut.transform(
+                ((t - 0.62) / 0.38).clamp(0.0, 1.0),
+              );
+              return Stack(
+                alignment: Alignment.center,
+                clipBehavior: Clip.none,
+                children: [
+                  // Le soleil reste exactement à la place du splash natif (aucun saut au passage)
+                  LetoMark.onAccent(size: splashMarkSize, t: t),
+                  // « VITE » n'apparaît qu'en fin d'animation (au départ : le symbole seul, comme le splash natif)
+                  if (word > 0)
+                    Positioned(
+                      top: splashMarkSize + 18,
+                      child: Opacity(
+                        opacity: word,
+                        child: Transform.translate(
+                          offset: Offset(0, 8 * (1 - word)),
+                          child: const Text(
+                            'VITE',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 30,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 6,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
               );
             },
-            child: const LetoMark.onAccent(size: splashMarkSize),
           ),
         ),
       ),
